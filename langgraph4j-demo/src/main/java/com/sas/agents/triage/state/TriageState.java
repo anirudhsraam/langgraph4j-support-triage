@@ -32,6 +32,8 @@ public class TriageState extends AgentState {
     public static final String KEY_RESOLUTION = "resolution";
     public static final String KEY_CLARIFICATION_ATTEMPTS = "clarificationAttempts";
     public static final String KEY_ESCALATED = "escalated";
+    public static final String KEY_CONVERSATION_ID = "conversationId";
+    public static final String KEY_HISTORY = "history";
 
     /**
      * Channel schema: how each key merges when a node returns a partial state update.
@@ -69,5 +71,14 @@ public class TriageState extends AgentState {
 
     public boolean escalated() {
         return this.<Boolean>value(KEY_ESCALATED).orElse(false);
+    }
+
+    public String conversationId() {
+        return this.<String>value(KEY_CONVERSATION_ID).orElse("");
+    }
+
+    @SuppressWarnings("unchecked")
+    public List<String> history() {
+        return (List<String>) this.value(KEY_HISTORY).orElseGet(List::of);
     }
 }

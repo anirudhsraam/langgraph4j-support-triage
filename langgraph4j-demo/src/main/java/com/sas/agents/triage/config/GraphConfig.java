@@ -2,6 +2,7 @@ package com.sas.agents.triage.config;
 
 import com.sas.agents.triage.graph.TriageGraphFactory;
 import com.sas.agents.triage.state.TriageState;
+import com.sas.agents.triage.persistence.SupportLookupService;
 import dev.langchain4j.model.chat.ChatLanguageModel;
 import org.bsc.langgraph4j.CompiledGraph;
 import org.bsc.langgraph4j.GraphStateException;
@@ -18,7 +19,8 @@ public class GraphConfig {
      * connection pool.
      */
     @Bean
-    public CompiledGraph<TriageState> triageGraph(ChatLanguageModel chatLanguageModel) throws GraphStateException {
-        return TriageGraphFactory.build(chatLanguageModel);
+    public CompiledGraph<TriageState> triageGraph(ChatLanguageModel chatLanguageModel,
+                                                   SupportLookupService supportLookup) throws GraphStateException {
+        return TriageGraphFactory.build(chatLanguageModel, supportLookup);
     }
 }

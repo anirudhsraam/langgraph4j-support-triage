@@ -6,6 +6,20 @@ openai:
   model-name: gpt-4o-mini
   temperature: 0.0
 
+service:
+  api-key: ${SUPPORT_TRIAGE_API_KEY:}
+  rate-limit-per-minute: ${SUPPORT_TRIAGE_RATE_LIMIT:60}
+
+spring:
+  datasource:
+    url: ${SUPPORT_TRIAGE_DB_URL:jdbc:h2:file:./data/support-triage;DB_CLOSE_ON_EXIT=FALSE}
+    username: ${SUPPORT_TRIAGE_DB_USER:sa}
+    password: ${SUPPORT_TRIAGE_DB_PASSWORD:}
+  jpa:
+    hibernate:
+      ddl-auto: update
+    open-in-view: false
+
 logging:
   level:
     com.sas.agents.triage: INFO

@@ -32,10 +32,27 @@ export OPENAI_API_KEY=sk-...
 mvn spring-boot:run
 ```
 
+Optional production settings:
+
+```bash
+export SUPPORT_TRIAGE_API_KEY=your-api-key
+export SUPPORT_TRIAGE_RATE_LIMIT=60
+export SUPPORT_TRIAGE_DB_URL='jdbc:h2:file:./data/support-triage'
+```
+
 ```bash
 curl -X POST localhost:8080/api/v1/support/triage \
   -H "Content-Type: application/json" \
+  -H "X-API-Key: your-api-key" \
   -d '{"message": "I was charged twice for my subscription this month."}'
+```
+
+To continue an existing conversation, include `conversationId` from the
+response. Retrieve persisted audit state with:
+
+```bash
+curl -H "X-API-Key: your-api-key" \
+  localhost:8080/api/v1/support/conversations/<conversationId>
 ```
 
 Response:

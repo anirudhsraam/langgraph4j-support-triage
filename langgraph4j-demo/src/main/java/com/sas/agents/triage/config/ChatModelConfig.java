@@ -25,7 +25,7 @@ public class ChatModelConfig {
             @Value("${openai.model-name:gpt-4o-mini}") String modelName,
             @Value("${openai.temperature:0.0}") double temperature) {
 
-        return OpenAiChatModel.builder()
+        ChatLanguageModel delegate = OpenAiChatModel.builder()
                 .apiKey(apiKey)
                 .modelName(modelName)
                 .temperature(temperature)
@@ -34,5 +34,6 @@ public class ChatModelConfig {
                 .logRequests(false)
                 .logResponses(false)
                 .build();
+        return new ResilientChatModel(delegate);
     }
 }

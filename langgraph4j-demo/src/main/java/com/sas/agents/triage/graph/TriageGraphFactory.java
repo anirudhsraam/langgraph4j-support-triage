@@ -5,6 +5,7 @@ import com.sas.agents.triage.node.EscalateToHumanNode;
 import com.sas.agents.triage.node.RequestClarificationNode;
 import com.sas.agents.triage.node.SpecialistHandlerNode;
 import com.sas.agents.triage.state.TriageState;
+import com.sas.agents.triage.persistence.SupportLookupService;
 import dev.langchain4j.model.chat.ChatLanguageModel;
 import org.bsc.langgraph4j.CompiledGraph;
 import org.bsc.langgraph4j.GraphStateException;
@@ -57,6 +58,11 @@ public final class TriageGraphFactory {
     }
 
     public static CompiledGraph<TriageState> build(ChatLanguageModel chatModel) throws GraphStateException {
+        return build(chatModel, null);
+    }
+
+    public static CompiledGraph<TriageState> build(ChatLanguageModel chatModel,
+                                                    SupportLookupService supportLookup) throws GraphStateException {
 
         AsyncNodeAction<TriageState> classify = node_async(new ClassifyIntentNode(chatModel));
 
@@ -66,21 +72,21 @@ public final class TriageGraphFactory {
                 You are a billing support specialist. Help with charges, invoices,
                 refunds, and subscription changes. Be precise about what you can
                 and cannot do without account verification.
-                """, chatModel));
+                """, chatModel, supportLookup));
 
         AsyncNodeAction<TriageState> technical = node_async(new SpecialistHandlerNode(
                 ROUTE_TECHNICAL, """
                 You are a technical support specialist for a backend/API product.
                 Ask for error messages, request IDs, or logs when relevant, and
                 give concrete troubleshooting steps.
-                """, chatModel));
+                """, chatModel, supportLookup));
 
         AsyncNodeAction<TriageState> general = node_async(new SpecialistHandlerNode(
                 ROUTE_GENERAL, """
                 You are a friendly general support agent. Answer clearly and
                 point the customer to billing or technical support if the
                 question turns out to belong there.
-                """, chatModel));
+                """, chatModel, supportLookup));
 
         AsyncNodeAction<TriageState> clarify = node_async(new RequestClarificationNode());
         AsyncNodeAction<TriageState> escalate = node_async(new EscalateToHumanNode());
